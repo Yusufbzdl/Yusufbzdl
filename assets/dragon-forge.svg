@@ -33,7 +33,7 @@
     .font-sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
     .font-mono { font-family: 'Cascadia Code', Consolas, 'Courier New', monospace; }
 
-    /* Twinkling stars & floating embers */
+    /* Twinkling stars and floating embers */
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.9); }
       50% { opacity: 0.95; transform: scale(1.25); }
@@ -49,7 +49,7 @@
     .ember-2 { animation: rise 5.6s ease-out 1.7s infinite; }
     .ember-3 { animation: rise 4.2s ease-out 3.1s infinite; }
 
-    /* Dragon Wing, Body Bob, Tail & Fire Breath */
+    /* Dragon Wing, Body Bob, Tail and Fire Breath */
     @keyframes wingFlap {
       0%, 100% { transform: rotate(-14deg) scaleY(1); }
       50% { transform: rotate(24deg) scaleY(0.72); }
