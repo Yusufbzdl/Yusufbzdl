@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yusuf Bozdal — Interactive Dragon Forge Portfolio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(15, 23, 42, 0.84);
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #fb923c;
+      --gold: #fde047;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 10%, #161e35 0%, #070b14 55%, #110a19 100%);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+    #fireCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid rgba(251, 146, 60, 0.22);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+    }
+    .hint-pill {
+      font-size: 0.83rem;
+      background: rgba(234, 88, 12, 0.16);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      color: #fed7aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover, .btn.active {
+      background: #ea580c;
+      border-color: #fb923c;
+      color: #fff;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 96px;
+      position: relative;
+      z-index: 10;
+    }
+    .hero {
+      text-align: center;
+      padding: 28px 20px 36px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde68a, #fb923c, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 1.02rem;
+    }
+    .counter-bar {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .counter-bar strong { color: var(--gold); }
+    h2.section-title {
+      font-size: 1.32rem;
+      margin: 34px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f8fafc;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .forge-target {
+      position: relative;
+      transition: transform 0.28s ease, border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .chip small {
+      display: block;
+      font-size: 0.73rem;
+      color: #64748b;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .chip.forged {
+      background: linear-gradient(135deg, rgba(67, 20, 7, 0.92), rgba(30, 27, 75, 0.9));
+      border-color: #fb923c;
+      color: #fef08a;
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.38);
+      transform: translateY(-2px) scale(1.03);
+    }
+    .chip.forged small { color: #fdba74; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .card:hover { border-color: #475569; }
+    .card .badge-forged {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ea580c, #d97706);
+      color: #fff7ed;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .card.forged {
+      background: linear-gradient(145deg, rgba(67, 20, 7, 0.92) 0%, rgba(15, 23, 42, 0.95) 65%, rgba(30, 27, 75, 0.92) 100%);
+      border-color: #fb923c;
+      box-shadow: 0 8px 30px rgba(234, 88, 12, 0.32), inset 0 0 24px rgba(251, 146, 60, 0.14);
+      transform: translateY(-4px);
+    }
+    .card.forged .badge-forged { display: inline-block; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 1.1rem; color: #f8fafc; }
+    .card.forged h3 { color: #fef08a; }
+    .card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .card.forged p { color: #fed7aa; }
+    .card .secret-note {
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(251, 146, 60, 0.14);
+      border-left: 3px solid #fde047;
+      font-size: 0.8rem;
+      color: #fef9c3;
+    }
+    .card.forged .secret-note { display: block; }
+    .stack-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+    .card.forged .tag {
+      background: rgba(124, 45, 18, 0.65);
+      border-color: #fb923c;
+      color: #fde68a;
+    }
+    .repo-link {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .repo-link:hover { text-decoration: underline; }
+    .scorch-mark {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251,146,60,0.45) 0%, rgba(220,38,38,0.18) 50%, transparent 72%);
+      pointer-events: none;
+      z-index: 5;
+      animation: fadeScorch 6s ease-out forwards;
+    }
+    @keyframes fadeScorch {
+      0% { transform: scale(0.4); opacity: 1; }
+      20% { transform: scale(1.15); opacity: 0.95; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">🐉 YUSUF BOZDAL · DRAGON FORGE</div>
+    <div class="hint-pill" id="hintText">🔥 Herhangi bir karta veya ekrana dokun/tıkla — Küçük ejderha oraya uçup ateş üflesin ve dönüştürsün!</div>
+    <div class="controls">
+      <button class="btn active" id="btnTR" onclick="setLang('tr')">TR</button>
+      <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+      <a class="btn" href="https://github.com/Yusufbzdl" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="container" id="world">
+    <section class="hero">
+      <h1>Yusuf Bozdal</h1>
+      <p id="heroBio">
+        3D oyun dünyaları (Unity 6, Godot 4 .NET, Three.js), çapraz platform mobil uygulamalar (Flutter, React Native / Expo) ve ölçeklenebilir tam yığın web sistemleri (Next.js, NestJS, Fastify, FastAPI) geliştiren yazılım geliştirici.
+      </p>
+      <div class="counter-bar">
+        <span id="forgeLabel">Ejderha Ateşiyle Dönüştürülen Öğe:</span>
+        <strong id="forgeCount">0</strong>
+      </div>
+    </section>
+
+    <h2 class="section-title" id="langTitle">🧠 Temel &amp; Üretim Programlama Dilleri</h2>
+    <div class="chips" id="langChips"></div>
+
+    <h2 class="section-title" id="techTitle">🛠️ Projelerde Aktif Kullanılan Motor, Çatı ve Uygulamalar</h2>
+    <div class="chips" id="techChips"></div>
+
+    <h2 class="section-title" id="projTitle">🚀 Öne Çıkan Projeler (Dokun ve Ateşle Mühürle!)</h2>
+    <div class="grid" id="projectGrid"></div>
+  </main>
+
+  <script>
+    const DATA = {
+      languages: [
+        { name: "Python", tr: "FastAPI Backend, Veri Tarama & 3D Otomasyon", en: "FastAPI Backend, Scrapers & 3D Automation" },
+        { name: "C", tr: "Sistem Programlama & Algoritmik Temel", en: "Systems Programming & Algorithmic Foundation" },
+        { name: "C++", tr: "Performans Odaklı Programlama & Veri Yapıları", en: "Performance Computing & Data Structures" },
+        { name: "Java", tr: "Nesne Yönelimli Mimari & Masaüstü/Mobil Temeli", en: "Object-Oriented Design & App Engineering" },
+        { name: "JavaScript", tr: "Three.js 3D WebGL, Node.js & Web Uygulamaları", en: "Three.js 3D WebGL, Node.js & Web Apps" },
+        { name: "TypeScript", tr: "Next.js, NestJS, Fastify & Monorepo Sistemler", en: "Next.js, NestJS, Fastify & Monorepos" },
+        { name: "C#", tr: "Unity 6 (URP) & Godot 4 (.NET 8) Oyun Mimarisi", en: "Unity 6 (URP) & Godot 4 (.NET 8) Game Architecture" },
+        { name: "Dart", tr: "10+ Çapraz Platform Flutter Uygulaması", en: "10+ Cross-Platform Flutter Applications" }
+      ],
+      tools: [
+        { name: "Unity 6 (URP)", tr: "Aura World RPG", en: "Aura World RPG" },
+        { name: "Godot 4 (.NET 8)", tr: "Farm Villa", en: "Farm Villa" },
+        { name: "Three.js & Capacitor", tr: "Zindanları Fethet 3D", en: "Shattered Fate 3D" },
+        { name: "Flutter", tr: "WordQuest, GameHub, Yüz Yüze, Dijital Fiş", en: "WordQuest, GameHub, Yüz Yüze, Dijital Fiş" },
+        { name: "React Native & Expo", tr: "Sticker Arena", en: "Sticker Arena" },
+        { name: "Next.js & React 19", tr: "WordQuest, Portfolyo, Seiza, FırsatRadarı", en: "WordQuest, Portfolyo, Seiza, FırsatRadarı" },
+        { name: "NestJS & Fastify", tr: "Portfolyo, Sticker Arena, SyncNote, FıstıkHal", en: "Portfolyo, Sticker Arena, SyncNote, FıstıkHal" },
+        { name: "FastAPI (Python)", tr: "KariyerRadar NLP & API", en: "KariyerRadar NLP & API" },
+        { name: "PostgreSQL · PostGIS · Prisma", tr: "İlişkisel & Konum Tabanlı Veri Katmanı", en: "Relational & Geospatial Data Layer" },
+        { name: "Redis & Docker", tr: "Gerçek Zamanlı Önbellek & Konteyner", en: "Realtime Cache & Containers" }
+      ],
+      projects: [
+        {
+          title: "Aura World RPG — Kabuk Yemini",
+          repo: "aura-world-rpg",
+          tr: "Unity 6 (C#, URP) ile geliştirilen; yoldaş kuluçkası, element komboları ve 4 zorluk dereceli zindanlar içeren 3D Açık Dünya Aksiyon-RPG.",
+          en: "3D Open-World Action-RPG built with Unity 6 (C#, URP) featuring companion incubation, elemental combos, and 4-tier dungeons.",
+          secretTr: "🔥 Ejderha Notu: 5 kahraman sınıfı, PBR Kıyıköy kasabası, Golem & Dev Kıskaç Boss yapay zekâsı ve Aura Egg köprüsü içerir.",
+          secretEn: "🔥 Dragon Lore: Includes 5 hero classes, PBR Kıyıköy town, Golem & Giant Claw Boss AI, and Aura Egg companion bridge.",
+          tags: ["Unity 6", "C#", "URP", "3D Action-RPG"]
+        },
+        {
+          title: "Farm Villa",
+          repo: "farm-villa",
+          tr: "Godot 4 ve C# (.NET 8) ile 5 katmanlı temiz mimaride geliştirilen izometrik 3D çiftlik, su mühendisliği ve üretim simülasyonu.",
+          en: "Isometric 3D cozy-strategy farm & water-engineering simulation built on Godot 4 and C# (.NET 8) with 30 xUnit tests.",
+          secretTr: "🔥 Ejderha Notu: Motor bağımsız saf C# çekirdek katmanı ve 30 otomatik xUnit kabul testi ile PC ve Mobil uyumludur.",
+          secretEn: "🔥 Dragon Lore: Engine-agnostic pure C# core domain validated by 30 automated xUnit acceptance tests.",
+          tags: ["Godot 4", "C# .NET 8", "xUnit", "3D Sim"]
+        },
+        {
+          title: "WordQuest",
+          repo: "wordquest",
+          tr: "10 dilde ~498.000 CEFR sıralı kelime, akıllı aralıklı tekrar (SRS), sınav merkezi ve 10 dil oyunu sunan Web & Mobil ekosistem.",
+          en: "Gamified 10-language (~498K CEFR words) SRS learning, exam center, and 10 word-game ecosystem across Web & Mobile.",
+          secretTr: "🔥 Ejderha Notu: 7 gelişim adası, 7 rekabet ligi ve YDS/TOEFL/IELTS/JLPT sınav hazırlık modüllerini barındırır.",
+          secretEn: "🔥 Dragon Lore: Features 7 progression islands, 7 competitive leagues, and TOEFL/IELTS/JLPT exam labs.",
+          tags: ["Next.js", "TypeScript", "Flutter", "Dart"]
+        },
+        {
+          title: "Portfolyo & Website Builder",
+          repo: "portfolyo",
+          tr: "Tek hesaplı sosyal portfolyo ağı, görsel bağımsız web sitesi oluşturucu, çift tema mağazası ve MFA destekli tam kapsamlı monorepo.",
+          en: "Unified portfolio network and visual standalone website builder monorepo with dual theme stores and TOTP MFA.",
+          secretTr: "🔥 Ejderha Notu: 7 görünürlük seviyesi, 3 senkronizasyon modu ve özel alan adı DNS/SSL doğrulaması içerir.",
+          secretEn: "🔥 Dragon Lore: Supports 7 visibility tiers, 3 sync models, and custom domain DNS/SSL verification.",
+          tags: ["NestJS", "Prisma", "PostgreSQL", "Next.js", "Flutter"]
+        },
+        {
+          title: "Sticker Arena",
+          repo: "sticker-arena",
+          tr: "Şeffaf die-cut çıkartma üretim stüdyosu, gerçek zamanlı WebSocket oyun lobisi ve adil kör oylama yarışma platformu.",
+          en: "Die-cut sticker creation studio, real-time WebSocket multiplayer lobby, and fair blind-voting competition platform.",
+          secretTr: "🔥 Ejderha Notu: Native Android çıkartma klavyesi eklentisi, MinIO S3 medya hattı ve OAuth/IAP entegrasyonuna sahiptir.",
+          secretEn: "🔥 Dragon Lore: Ships with a native Android sticker keyboard plugin, MinIO S3 media pipeline, and OAuth/IAP.",
+          tags: ["NestJS", "Expo", "React Native", "PostgreSQL", "Redis"]
+        },
+        {
+          title: "KariyerRadar",
+          repo: "kariyer-radar",
+          tr: "Çok kaynaklı iş ilanlarını ve sektörel haberleri tarayan, PDF/DOCX CV analizi ile akıllı eşleştirme yapan Python FastAPI & Next.js platformu.",
+          en: "Multi-source job board, news aggregator, and PDF/DOCX CV matching platform powered by Python FastAPI and Next.js.",
+          secretTr: "🔥 Ejderha Notu: APScheduler arka plan uyarıları, SQLAlchemy ORM ve çift rol (Aday/İşveren) mimarisiyle çalışır.",
+          secretEn: "🔥 Dragon Lore: Powered by APScheduler alerts, SQLAlchemy ORM, and dual Candidate/Employer workflows.",
+          tags: ["Python", "FastAPI", "Next.js", "PostgreSQL", "Docker"]
+        },
+        {
+          title: "GameHub",
+          repo: "gamehub",
+          tr: "Merkezi oyun kütüphanesi, oynama süresi istatistikleri ve PostGIS + WebSocket tabanlı canlı oyuncu keşif haritası.",
+          en: "Social gaming launcher, playtime analytics, and live geospatial player discovery radar using PostGIS and WebSockets.",
+          secretTr: "🔥 Ejderha Notu: Konum gizliliği için Hayalet Modu ve yaklaşık mesafe koruma katmanı içerir.",
+          secretEn: "🔥 Dragon Lore: Built-in Ghost Mode and fuzzy-distance privacy shield protect player locations.",
+          tags: ["Flutter", "Node.js", "TypeScript", "PostGIS", "Redis"]
+        },
+        {
+          title: "SyncNote Studio",
+          repo: "syncnote",
+          tr: "PDF üzerinde serbest el çizim/işaretleme ile Tiptap zengin metin notlarını birleştiren çapraz platform çalışma stüdyosu.",
+          en: "Cross-platform PDF freehand annotation canvas and rich-text note workspace across Web and Flutter.",
+          secretTr: "🔥 Ejderha Notu: PDF ve çizim tuvali durumunu kaybetmeden bölünmüş not paneli geçişi sağlar.",
+          secretEn: "🔥 Dragon Lore: Preserves live PDF & pen-canvas state seamlessly across split-screen workspace toggles.",
+          tags: ["Next.js", "Fastify", "Prisma", "Flutter"]
+        },
+        {
+          title: "Zindanları Fethet (Shattered Fate 3D)",
+          repo: "zindanlari-fethet",
+          tr: "Three.js WebGL 3D zindan aksiyon-RPG motorunu, Flutter izometrik harita katmanını ve Capacitor paketlemesini birleştiren oyun.",
+          en: "Hybrid 3D isometric dungeon crawler combining Three.js WebGL combat, Boss AI, Flutter isometric maps, and Capacitor.",
+          secretTr: "🔥 Ejderha Notu: Yetenek bekleme süreleri (cooldown), ekipman mağazası, XP/Seviye sistemi ve Boss AI içerir.",
+          secretEn: "🔥 Dragon Lore: Features skill cooldown kits, equipment shop, XP progression, and multi-phase Boss AI.",
+          tags: ["Three.js", "JavaScript", "Flutter", "Capacitor"]
+        },
+        {
+          title: "FırsatRadarı",
+          repo: "firsat-radari",
+          tr: "Python veri toplayıcıları, topluluk doğrulaması, fiyat alarmları, tarayıcı eklentisi ve mobil uygulamayla çalışan indirim platformu.",
+          en: "Hybrid deal, coupon, and price-alert discovery platform with Python scrapers, browser extension, and Flutter mobile.",
+          secretTr: "🔥 Ejderha Notu: Hedef fiyat/kelime alarmları ve mağaza bazlı kupon vitrinleriyle anlık fırsat yakalar.",
+          secretEn: "🔥 Dragon Lore: Instant keyword/price threshold alerts paired with automated Python deal scrapers.",
+          tags: ["Next.js", "Python", "Flutter", "Tailwind CSS"]
+        },
+        {
+          title: "Dijital Fiş",
+          repo: "dijital-fis",
+          tr: "QR kod ve Google ML Kit OCR ile alışveriş fişlerini dijitalleştiren, harcama analizi ve garanti takibi sunan mobil sistem.",
+          en: "Smart QR & on-device ML Kit OCR receipt scanner, expense analytics, and warranty tracker.",
+          secretTr: "🔥 Ejderha Notu: Kriptografik QR doğrulama, otomatik harcama kategorilendirme ve garanti bitiş sayacı sunar.",
+          secretEn: "🔥 Dragon Lore: Cryptographic QR verification, automatic expense categorization, and warranty countdowns.",
+          tags: ["Flutter", "ML Kit OCR", "Node.js", "PostgreSQL"]
+        },
+        {
+          title: "Yüz Yüze & Aura Egg",
+          repo: "yuz-yuze",
+          tr: "Avalon, Bir Gece Kurt Adam ve Casus Kim dahil 13 sosyal parti oyunu koleksiyonu (Yüz Yüze) ve 10 günlük dijital yoldaş günlüğü (Aura Egg).",
+          en: "13-in-1 social party tabletop game hub (Yüz Yüze) alongside the 10-day gamified companion journal (Aura Egg).",
+          secretTr: "🔥 Ejderha Notu: Tek oyuncu lobisiyle 13 farklı masa/parti oyununa sıfır kurulumla geçiş sağlar.",
+          secretEn: "🔥 Dragon Lore: Instant zero-setup switching across 13 party games from a unified avatar lobby.",
+          tags: ["Flutter", "Dart", "13 Party Games", "Cross-Platform"]
+        }
+      ]
+    };
+
+    let currentLang = 'tr';
+    const forgedIds = new Set();
+
+    function renderContent() {
+      document.getElementById('hintText').textContent = currentLang === 'tr'
+        ? '🔥 Herhangi bir karta veya ekrana dokun/tıkla — Küçük ejderha oraya uçup ateş üflesin ve dönüştürsün!'
+        : '🔥 Click or touch any card or spot — The little dragon will fly over, breathe fire, and transform it!';
+      document.getElementById('heroBio').textContent = currentLang === 'tr'
+        ? '3D oyun dünyaları (Unity 6, Godot 4 .NET, Three.js), çapraz platform mobil uygulamalar (Flutter, React Native / Expo) ve ölçeklenebilir tam yığın web sistemleri (Next.js, NestJS, Fastify, FastAPI) geliştiren yazılım geliştirici.'
+        : 'Software & Game Developer crafting 3D interactive worlds (Unity 6, Godot 4 .NET, Three.js), cross-platform mobile apps (Flutter, React Native / Expo), and full-stack platforms (Next.js, NestJS, Fastify, FastAPI).';
+      document.getElementById('forgeLabel').textContent = currentLang === 'tr'
+        ? 'Ejderha Ateşiyle Dönüştürülen Öğe:'
+        : 'Elements Forged by Dragon Fire:';
+      document.getElementById('langTitle').textContent = currentLang === 'tr'
+        ? '🧠 Temel & Üretim Programlama Dilleri'
+        : '🧠 Core & Production Programming Languages';
+      document.getElementById('techTitle').textContent = currentLang === 'tr'
+        ? '🛠️ Projelerde Aktif Kullanılan Motor, Çatı ve Uygulamalar'
+        : '🛠️ Engines, Frameworks & Applications Used in Projects';
+      document.getElementById('projTitle').textContent = currentLang === 'tr'
+        ? '🚀 Öne Çıkan Projeler (Dokun ve Ateşle Dönüştür!)'
+        : '🚀 Featured Projects (Tap to Breath Fire & Transform!)';
+
+      const langWrap = document.getElementById('langChips');
+      langWrap.innerHTML = '';
+      DATA.languages.forEach((l, idx) => {
+        const id = 'lang-' + idx;
+        const el = document.createElement('div');
+        el.className = 'chip forge-target' + (forgedIds.has(id) ? ' forged' : '');
+        el.dataset.forgeId = id;
+        el.innerHTML = `${forgedIds.has(id) ? '🔥 ' : ''}${l.name}<small>${currentLang === 'tr' ? l.tr : l.en}</small>`;
+        langWrap.appendChild(el);
+      });
+
+      const techWrap = document.getElementById('techChips');
+      techWrap.innerHTML = '';
+      DATA.tools.forEach((t, idx) => {
+        const id = 'tech-' + idx;
+        const el = document.createElement('div');
+        el.className = 'chip forge-target' + (forgedIds.has(id) ? ' forged' : '');
+        el.dataset.forgeId = id;
+        el.innerHTML = `${forgedIds.has(id) ? '🔥 ' : ''}${t.name}<small>${currentLang === 'tr' ? t.tr : t.en}</small>`;
+        techWrap.appendChild(el);
+      });
+
+      const grid = document.getElementById('projectGrid');
+      grid.innerHTML = '';
+      DATA.projects.forEach((p, idx) => {
+        const id = 'proj-' + idx;
+        const card = document.createElement('article');
+        card.className = 'card forge-target' + (forgedIds.has(id) ? ' forged' : '');
+        card.dataset.forgeId = id;
+        card.innerHTML = `
+          <div class="card-head">
+            <h3>${p.title}</h3>
+            <span class="badge-forged">${currentLang === 'tr' ? '🐉 ATEŞLE MÜHÜRLENDİ' : '🐉 DRAGON FORGED'}</span>
+          </div>
+          <p>${currentLang === 'tr' ? p.tr : p.en}</p>
+          <div class="secret-note">${currentLang === 'tr' ? p.secretTr : p.secretEn}</div>
+          <div class="stack-line">
+            <div class="tags">${p.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
+            <a class="repo-link" href="https://github.com/Yusufbzdl/${p.repo}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btnTR').classList.toggle('active', lang === 'tr');
+      document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+      renderContent();
+    }
+
+    renderContent();
+
+    /* ==================== INTERACTIVE ROAMING & FIRE-BREATHING DRAGON ENGINE ==================== */
+    const canvas = document.getElementById('fireCanvas');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const dragon = {
+      x: window.innerWidth * 0.25,
+      y: 140,
+      vx: 1.6,
+      vy: 0.5,
+      facing: 1,
+      wingPhase: 0,
+      mode: 'roam', // 'roam' | 'seek' | 'breathe'
+      targetX: 300,
+      targetY: 200,
+      pendingElement: null,
+      breathTimer: 0,
+      roamTimer: 120
+    };
+
+    const particles = [];
+
+    function spawnFireStream(mouthX, mouthY, tx, ty, intense) {
+      const dx = tx - mouthX;
+      const dy = ty - mouthY;
+      const baseAngle = Math.atan2(dy, dx);
+      const count = intense ? 11 : 2;
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * 0.52;
+        const speed = intense ? (4.5 + Math.random() * 6.5) : (1.2 + Math.random() * 1.8);
+        particles.push({
+          x: mouthX,
+          y: mouthY,
+          vx: Math.cos(baseAngle + spread) * speed,
+          vy: Math.sin(baseAngle + spread) * speed,
+          life: 1,
+          decay: intense ? (0.022 + Math.random() * 0.02) : 0.04,
+          size: intense ? (5 + Math.random() * 9) : (2 + Math.random() * 3)
+        });
+      }
+    }
+
+    function igniteTarget(el, pageX, pageY) {
+      if (el && el.dataset && el.dataset.forgeId) {
+        const id = el.dataset.forgeId;
+        if (!forgedIds.has(id)) {
+          forgedIds.add(id);
+          document.getElementById('forgeCount').textContent = forgedIds.size;
+        }
+        el.classList.add('forged');
+        if (el.classList.contains('chip') && !el.innerHTML.startsWith('🔥')) {
+          el.innerHTML = '🔥 ' + el.innerHTML;
+        }
+      } else {
+        const mark = document.createElement('div');
+        mark.className = 'scorch-mark';
+        mark.style.left = pageX + 'px';
+        mark.style.top = pageY + 'px';
+        document.body.appendChild(mark);
+        setTimeout(() => mark.remove(), 6000);
+      }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.controls') || e.target.closest('a.repo-link')) return;
+      const forgeEl = e.target.closest('.forge-target');
+      dragon.targetX = e.clientX;
+      dragon.targetY = e.clientY;
+      dragon.pageX = e.pageX;
+      dragon.pageY = e.pageY;
+      dragon.pendingElement = forgeEl;
+      dragon.mode = 'seek';
+    });
+
+    function drawDragon(x, y, facing, wingPhase, isBreathing) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(facing, 1);
+
+      const flap = Math.sin(wingPhase) * 16;
+
+      // Back wing
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.lineTo(-22, -26 + flap * 0.8);
+      ctx.lineTo(0, -17 + flap * 0.4);
+      ctx.lineTo(10, -24 + flap * 0.7);
+      ctx.lineTo(8, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tail + flame tip
+      const wag = Math.sin(wingPhase * 0.6) * 5;
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16, 3);
+      ctx.quadraticCurveTo(-32, 8 + wag, -40, -3 + wag);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.arc(-42, -4 + wag, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(-42, -4 + wag, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body & Golden Belly
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 20, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.ellipse(1, 6, 14, 5, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Dorsal spikes
+      ctx.fillStyle = '#fde047';
+      for (let sx = -12; sx <= 6; sx += 8) {
+        ctx.beginPath();
+        ctx.moveTo(sx, -7);
+        ctx.lineTo(sx + 3, -14);
+        ctx.lineTo(sx + 6, -7);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Front wing
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-4, -3);
+      ctx.lineTo(-28, -27 + flap);
+      ctx.lineTo(-8, -16 + flap * 0.5);
+      ctx.lineTo(4, -28 + flap);
+      ctx.lineTo(9, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Head & Horns
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.ellipse(22, -4, 11, 8, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Open lower jaw when breathing fire
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(20, 1);
+      ctx.lineTo(33, isBreathing ? 9 : 4);
+      ctx.lineTo(22, isBreathing ? 8 : 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Horns
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(16, -10);
+      ctx.lineTo(8, -20);
+      ctx.lineTo(21, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing Eye
+      ctx.fillStyle = isBreathing ? '#ffffff' : '#fef08a';
+      ctx.beginPath();
+      ctx.arc(25, -6, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dragon.wingPhase += (dragon.mode === 'seek' ? 0.42 : 0.24);
+
+      if (dragon.mode === 'roam') {
+        dragon.roamTimer--;
+        if (dragon.roamTimer <= 0) {
+          dragon.roamTimer = 140 + Math.random() * 140;
+          const angle = Math.random() * Math.PI * 2;
+          dragon.vx = Math.cos(angle) * 1.8;
+          dragon.vy = Math.sin(angle) * 1.1;
+        }
+        dragon.x += dragon.vx;
+        dragon.y += dragon.vy + Math.sin(dragon.wingPhase * 0.3) * 0.35;
+        if (dragon.x < 60) dragon.vx = Math.abs(dragon.vx);
+        if (dragon.x > canvas.width - 60) dragon.vx = -Math.abs(dragon.vx);
+        if (dragon.y < 70) dragon.vy = Math.abs(dragon.vy);
+        if (dragon.y > canvas.height - 80) dragon.vy = -Math.abs(dragon.vy);
+        if (Math.abs(dragon.vx) > 0.15) dragon.facing = dragon.vx >= 0 ? 1 : -1;
+
+        if (Math.random() < 0.25) {
+          particles.push({
+            x: dragon.x - dragon.facing * 38,
+            y: dragon.y,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: -0.5 - Math.random() * 0.8,
+            life: 0.8,
+            decay: 0.03,
+            size: 2.5
+          });
+        }
+      } else if (dragon.mode === 'seek') {
+        const standOffX = dragon.targetX > dragon.x ? dragon.targetX - 74 : dragon.targetX + 74;
+        const standOffY = dragon.targetY - 26;
+        const dx = standOffX - dragon.x;
+        const dy = standOffY - dragon.y;
+        const dist = Math.hypot(dx, dy);
+        dragon.facing = (dragon.targetX >= dragon.x) ? 1 : -1;
+
+        if (dist < 18) {
+          dragon.mode = 'breathe';
+          dragon.breathTimer = 34;
+        } else {
+          const step = Math.min(dist, Math.max(7, dist * 0.16));
+          dragon.x += (dx / dist) * step;
+          dragon.y += (dy / dist) * step;
+        }
+      } else if (dragon.mode === 'breathe') {
+        dragon.facing = (dragon.targetX >= dragon.x) ? 1 : -1;
+        const mouthX = dragon.x + dragon.facing * 32;
+        const mouthY = dragon.y + 2;
+        spawnFireStream(mouthX, mouthY, dragon.targetX, dragon.targetY, true);
+        if (dragon.breathTimer === 22) {
+          igniteTarget(dragon.pendingElement, dragon.pageX, dragon.pageY);
+        }
+        dragon.breathTimer--;
+        if (dragon.breathTimer <= 0) {
+          dragon.mode = 'roam';
+          dragon.roamTimer = 90;
+          dragon.vx = dragon.facing * 1.6;
+          dragon.vy = -0.8;
+        }
+      }
+
+      // Draw fire particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy -= 0.04;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const r = Math.max(1, p.size * p.life);
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        if (p.life > 0.65) {
+          grad.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+          grad.addColorStop(0.5, 'rgba(251, 146, 60, 0.85)');
+          grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(249, 115, 22, 0.8)');
+          grad.addColorStop(0.6, 'rgba(185, 28, 28, 0.45)');
+          grad.addColorStop(1, 'rgba(69, 10, 10, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawDragon(dragon.x, dragon.y, dragon.facing, dragon.wingPhase, dragon.mode === 'breathe');
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
