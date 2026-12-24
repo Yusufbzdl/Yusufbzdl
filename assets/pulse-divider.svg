@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 28" width="100%" height="28" role="img" aria-label="Section Divider">
+  <defs>
+    <linearGradient id="baseLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#334155" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="80%" stop-color="#334155" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="packetA" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="packetB" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes slideRight {
+      0%   { transform: translateX(40px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(830px); opacity: 0; }
+    }
+    @keyframes slideLeft {
+      0%   { transform: translateX(840px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(50px); opacity: 0; }
+    }
+    .pkt-r { animation: slideRight 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .pkt-l { animation: slideLeft 5.5s cubic-bezier(0.4, 0, 0.2, 1) 2.75s infinite; }
+  </style>
+  <line x1="24" y1="14" x2="936" y2="14" stroke="url(#baseLine)" stroke-width="1.2"/>
+  <rect class="pkt-r" x="0" y="12.5" width="76" height="3" rx="1.5" fill="url(#packetA)"/>
+  <rect class="pkt-l" x="0" y="12.5" width="76" height="3" rx="1.5" fill="url(#packetB)"/>
+  <circle cx="480" cy="14" r="3" fill="#38bdf8"/>
+</svg>
