@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./assets/dragon-forge.svg" width="100%" alt="Yusuf Bozdal — Animated Dragon Forge Banner" />
+<img src="./assets/nexus-hero.svg" width="100%" alt="Yusuf Bozdal — 3D Game, Mobile and Full-Stack Engineering Banner" />
 
 <br/>
 
-[![Interactive Dragon Forge](https://img.shields.io/badge/🐉_CANLI_EJDERHA_VİTRİNİ-Dokunduğun_Yere_Ateş_Üflet!_%2F_Interactive_Dragon_Portfolio-ea580c?style=for-the-badge&labelColor=0f172a)](https://yusufbzdl.github.io/Yusufbzdl/)
+[![Interactive Portfolio](https://img.shields.io/badge/⚡_INTERACTIVE_NEXUS_PORTFOLIO-Live_3D_%26_Architecture_Showcase_%2F_Canlı_İnteraktif_Vitrin-0284c7?style=for-the-badge&labelColor=0b1120)](https://yusufbzdl.github.io/Yusufbzdl/)
 
 </div>
 
@@ -37,7 +37,7 @@ Merhaba, ben **Yusuf Bozdal**. Fikirleri uçtan uca çalışan, oynanabilir ve s
 </tr>
 </table>
 
-<img src="./assets/dragon-divider.svg" width="100%" alt="divider" />
+<img src="./assets/pulse-divider.svg" width="100%" alt="divider" />
 
 ## 🛠️ Languages & Tech Stack · Bilinen Diller ve Proje Teknolojileri
 
@@ -95,7 +95,7 @@ Merhaba, ben **Yusuf Bozdal**. Fikirleri uçtan uca çalışan, oynanabilir ve s
   ![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
   ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-<img src="./assets/dragon-divider.svg" width="100%" alt="divider" />
+<img src="./assets/pulse-divider.svg" width="100%" alt="divider" />
 
 ## 🚀 Featured Projects · Öne Çıkan Projeler
 
@@ -123,7 +123,7 @@ Merhaba, ben **Yusuf Bozdal**. Fikirleri uçtan uca çalışan, oynanabilir ve s
 | [**Aura Egg**](https://github.com/Yusufbzdl/aura-egg) | **EN:** Gamified 10-day personal reflection journal (*Yumurta Günlüğü*) that hatches a unique companion for *Aura World*.<br/>**TR:** 10 günlük kişisel günlük serüvenini *Aura World RPG* ile uyumlu dijital yoldaş kuluçkasına dönüştüren uygulama. | `Flutter` `Dart` |
 
 <div align="center">
-<img src="./assets/dragon-divider.svg" width="100%" alt="divider" />
+<img src="./assets/pulse-divider.svg" width="100%" alt="divider" />
 
-<sub>🐉 <i>Tip / İpucu: Yukarıdaki banner üzerinde küçük ejderha otomatik devriye gezerek teknoloji istasyonlarını ateşle dönüştürür; kendi dokunduğunuz yeri yakıp dönüştürmek için <a href="https://yusufbzdl.github.io/Yusufbzdl/"><b>Canlı İnteraktif Ejderha Vitrinini</b></a> açabilirsiniz!</i></sub>
+<sub>⚡ <a href="https://yusufbzdl.github.io/Yusufbzdl/"><b>yusufbzdl.github.io/Yusufbzdl</b></a> — Interactive Constellation &amp; 3D Project Showcase</sub>
 </div>
