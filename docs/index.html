@@ -3,44 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yusuf Bozdal — Interactive Dragon Forge Portfolio</title>
+  <title>Yusuf Bozdal — Interactive Engineering &amp; 3D Portfolio</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: rgba(15, 23, 42, 0.84);
-      --border: #1e293b;
-      --text: #f1f5f9;
+      --bg: #050811;
+      --surface: rgba(15, 23, 42, 0.68);
+      --border: rgba(51, 65, 85, 0.65);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #fb923c;
-      --gold: #fde047;
       --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 20% 10%, #161e35 0%, #070b14 55%, #110a19 100%);
+      background: radial-gradient(ellipse at 50% -10%, #111c38 0%, #050811 60%, #070b16 100%);
       color: var(--text);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
-      cursor: crosshair;
-      user-select: none;
     }
-    #fireCanvas {
+    #nexusCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
+      z-index: 1;
       pointer-events: none;
-      z-index: 50;
+    }
+    .spotlight-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 30%), rgba(56, 189, 248, 0.09), rgba(99, 102, 241, 0.04) 40%, transparent 75%);
     }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 11, 20, 0.78);
-      border-bottom: 1px solid rgba(251, 146, 60, 0.22);
-      padding: 12px 24px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(5, 8, 17, 0.76);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      padding: 13px 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -52,15 +58,28 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--gold);
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: #f8fafc;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.55; }
     }
     .hint-pill {
-      font-size: 0.83rem;
-      background: rgba(234, 88, 12, 0.16);
-      border: 1px solid rgba(251, 146, 60, 0.45);
-      color: #fed7aa;
-      padding: 6px 14px;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 6px 15px;
       border-radius: 999px;
     }
     .controls {
@@ -69,161 +88,200 @@
       gap: 8px;
     }
     .btn {
-      background: #1e293b;
-      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
       border: 1px solid #334155;
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.22s ease;
       text-decoration: none;
     }
     .btn:hover, .btn.active {
-      background: #ea580c;
-      border-color: #fb923c;
-      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
     }
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 40px 20px 96px;
+      padding: 46px 20px 96px;
       position: relative;
       z-index: 10;
     }
     .hero {
       text-align: center;
-      padding: 28px 20px 36px;
+      padding: 28px 16px 40px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
     }
     .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
       font-weight: 900;
-      background: linear-gradient(90deg, #fde68a, #fb923c, #38bdf8);
+      letter-spacing: -0.5px;
+      background: linear-gradient(95deg, #ffffff 10%, #38bdf8 52%, #818cf8 90%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .hero p {
-      max-width: 760px;
+      max-width: 770px;
       margin: 0 auto;
       color: var(--muted);
-      line-height: 1.65;
-      font-size: 1.02rem;
+      line-height: 1.7;
+      font-size: 1.04rem;
     }
-    .counter-bar {
-      margin-top: 18px;
+    .telemetry-bar {
+      margin-top: 22px;
       display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #334155;
-      padding: 8px 18px;
+      gap: 18px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      padding: 9px 22px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: #cbd5e1;
+      backdrop-filter: blur(10px);
     }
-    .counter-bar strong { color: var(--gold); }
+    .telemetry-bar strong { color: var(--cyan); }
     h2.section-title {
-      font-size: 1.32rem;
-      margin: 34px 0 16px;
+      font-size: 1.28rem;
+      margin: 38px 0 16px;
       display: flex;
       align-items: center;
       gap: 10px;
       color: #f8fafc;
+      letter-spacing: 0.2px;
     }
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .forge-target {
+    .interactive-node {
       position: relative;
-      transition: transform 0.28s ease, border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
     }
+    .interactive-node::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--lx, -200px) var(--ly, -200px), rgba(56, 189, 248, 0.18), transparent 65%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .interactive-node:hover::before { opacity: 1; }
     .chip {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 11px 16px;
       border-radius: 12px;
       font-size: 0.9rem;
       font-weight: 600;
-      color: #cbd5e1;
+      color: #e2e8f0;
       cursor: pointer;
     }
     .chip small {
       display: block;
-      font-size: 0.73rem;
+      font-size: 0.74rem;
       color: #64748b;
       font-weight: 500;
-      margin-top: 2px;
+      margin-top: 3px;
     }
-    .chip.forged {
-      background: linear-gradient(135deg, rgba(67, 20, 7, 0.92), rgba(30, 27, 75, 0.9));
-      border-color: #fb923c;
-      color: #fef08a;
-      box-shadow: 0 0 22px rgba(249, 115, 22, 0.38);
-      transform: translateY(-2px) scale(1.03);
+    .chip:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
     }
-    .chip.forged small { color: #fdba74; }
+    .chip.energized {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(49, 46, 129, 0.45));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
+    }
+    .chip.energized small { color: #bae6fd; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+      perspective: 1000px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: 22px;
       cursor: pointer;
-      overflow: hidden;
+      transform-style: preserve-3d;
     }
-    .card:hover { border-color: #475569; }
-    .card .badge-forged {
+    .card:hover {
+      border-color: rgba(129, 140, 248, 0.6);
+      box-shadow: 0 12px 32px rgba(2, 8, 23, 0.65);
+    }
+    .card .badge-active {
       display: none;
-      font-size: 0.72rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #ea580c, #d97706);
-      color: #fff7ed;
-      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #0284c7, #6366f1);
+      color: #ffffff;
+      padding: 3px 10px;
       border-radius: 999px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
-    .card.forged {
-      background: linear-gradient(145deg, rgba(67, 20, 7, 0.92) 0%, rgba(15, 23, 42, 0.95) 65%, rgba(30, 27, 75, 0.92) 100%);
-      border-color: #fb923c;
-      box-shadow: 0 8px 30px rgba(234, 88, 12, 0.32), inset 0 0 24px rgba(251, 146, 60, 0.14);
-      transform: translateY(-4px);
+    .card.energized {
+      background: linear-gradient(145deg, rgba(12, 74, 110, 0.42) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(49, 46, 129, 0.45) 100%);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 34px rgba(14, 165, 233, 0.24), inset 0 0 22px rgba(56, 189, 248, 0.08);
     }
-    .card.forged .badge-forged { display: inline-block; }
+    .card.energized .badge-active { display: inline-block; }
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
-    .card h3 { font-size: 1.1rem; color: #f8fafc; }
-    .card.forged h3 { color: #fef08a; }
+    .card h3 { font-size: 1.08rem; color: #f8fafc; }
+    .card.energized h3 { color: #7dd3fc; }
     .card p {
       color: var(--muted);
       font-size: 0.88rem;
-      line-height: 1.55;
-      margin-bottom: 12px;
+      line-height: 1.58;
+      margin-bottom: 13px;
     }
-    .card.forged p { color: #fed7aa; }
-    .card .secret-note {
+    .card.energized p { color: #e2e8f0; }
+    .card .arch-note {
       display: none;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(251, 146, 60, 0.14);
-      border-left: 3px solid #fde047;
+      margin-bottom: 13px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.11);
+      border-left: 3px solid var(--cyan);
       font-size: 0.8rem;
-      color: #fef9c3;
+      color: #e0f2fe;
+      line-height: 1.5;
     }
-    .card.forged .secret-note { display: block; }
+    .card.energized .arch-note { display: block; }
     .stack-line {
       display: flex;
       flex-wrap: wrap;
@@ -238,16 +296,16 @@
     }
     .tag {
       font-size: 0.72rem;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(15, 23, 42, 0.9);
       color: #93c5fd;
-      border: 1px solid #334155;
+      border: 1px solid #1e293b;
     }
-    .card.forged .tag {
-      background: rgba(124, 45, 18, 0.65);
-      border-color: #fb923c;
-      color: #fde68a;
+    .card.energized .tag {
+      background: rgba(14, 116, 144, 0.35);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
     }
     .repo-link {
       font-size: 0.8rem;
@@ -256,31 +314,15 @@
       font-weight: 700;
     }
     .repo-link:hover { text-decoration: underline; }
-    .scorch-mark {
-      position: absolute;
-      width: 56px;
-      height: 56px;
-      margin-left: -28px;
-      margin-top: -28px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(251,146,60,0.45) 0%, rgba(220,38,38,0.18) 50%, transparent 72%);
-      pointer-events: none;
-      z-index: 5;
-      animation: fadeScorch 6s ease-out forwards;
-    }
-    @keyframes fadeScorch {
-      0% { transform: scale(0.4); opacity: 1; }
-      20% { transform: scale(1.15); opacity: 0.95; }
-      100% { transform: scale(1.4); opacity: 0; }
-    }
   </style>
 </head>
 <body>
-  <canvas id="fireCanvas"></canvas>
+  <canvas id="nexusCanvas"></canvas>
+  <div class="spotlight-layer" id="spotlight"></div>
 
   <header class="topbar">
-    <div class="brand">🐉 YUSUF BOZDAL · DRAGON FORGE</div>
-    <div class="hint-pill" id="hintText">🔥 Herhangi bir karta veya ekrana dokun/tıkla — Küçük ejderha oraya uçup ateş üflesin ve dönüştürsün!</div>
+    <div class="brand"><span class="live-dot"></span> YUSUF BOZDAL · NEXUS PORTFOLIO</div>
+    <div class="hint-pill" id="hintText">✨ İmleci gezdirerek ağ düğümlerini yönlendir; kartlara tıklayarak kuantum dalgası ve mimari detayları aç!</div>
     <div class="controls">
       <button class="btn active" id="btnTR" onclick="setLang('tr')">TR</button>
       <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
@@ -288,15 +330,19 @@
     </div>
   </header>
 
-  <main class="container" id="world">
+  <main class="container">
     <section class="hero">
+      <div class="hero-tag">3D GAME · MOBILE · FULL-STACK ARCHITECTURE</div>
       <h1>Yusuf Bozdal</h1>
       <p id="heroBio">
         3D oyun dünyaları (Unity 6, Godot 4 .NET, Three.js), çapraz platform mobil uygulamalar (Flutter, React Native / Expo) ve ölçeklenebilir tam yığın web sistemleri (Next.js, NestJS, Fastify, FastAPI) geliştiren yazılım geliştirici.
       </p>
-      <div class="counter-bar">
-        <span id="forgeLabel">Ejderha Ateşiyle Dönüştürülen Öğe:</span>
-        <strong id="forgeCount">0</strong>
+      <div class="telemetry-bar">
+        <span><span id="activeLabel">Aktif Mimari İnceleme:</span> <strong id="activeCount">0</strong></span>
+        <span>·</span>
+        <span>15+ GitHub Repositories</span>
+        <span>·</span>
+        <span>Unity 6 · Godot 4 · Flutter · Next.js</span>
       </div>
     </section>
 
@@ -306,7 +352,7 @@
     <h2 class="section-title" id="techTitle">🛠️ Projelerde Aktif Kullanılan Motor, Çatı ve Uygulamalar</h2>
     <div class="chips" id="techChips"></div>
 
-    <h2 class="section-title" id="projTitle">🚀 Öne Çıkan Projeler (Dokun ve Ateşle Mühürle!)</h2>
+    <h2 class="section-title" id="projTitle">🚀 Öne Çıkan Projeler (Mimari Detay İçin Karta Tıkla)</h2>
     <div class="grid" id="projectGrid"></div>
   </main>
 
@@ -316,7 +362,7 @@
         { name: "Python", tr: "FastAPI Backend, Veri Tarama & 3D Otomasyon", en: "FastAPI Backend, Scrapers & 3D Automation" },
         { name: "C", tr: "Sistem Programlama & Algoritmik Temel", en: "Systems Programming & Algorithmic Foundation" },
         { name: "C++", tr: "Performans Odaklı Programlama & Veri Yapıları", en: "Performance Computing & Data Structures" },
-        { name: "Java", tr: "Nesne Yönelimli Mimari & Masaüstü/Mobil Temeli", en: "Object-Oriented Design & App Engineering" },
+        { name: "Java", tr: "Nesne Yönelimli Mimari & Uygulama Temeli", en: "Object-Oriented Design & App Engineering" },
         { name: "JavaScript", tr: "Three.js 3D WebGL, Node.js & Web Uygulamaları", en: "Three.js 3D WebGL, Node.js & Web Apps" },
         { name: "TypeScript", tr: "Next.js, NestJS, Fastify & Monorepo Sistemler", en: "Next.js, NestJS, Fastify & Monorepos" },
         { name: "C#", tr: "Unity 6 (URP) & Godot 4 (.NET 8) Oyun Mimarisi", en: "Unity 6 (URP) & Godot 4 (.NET 8) Game Architecture" },
@@ -340,8 +386,8 @@
           repo: "aura-world-rpg",
           tr: "Unity 6 (C#, URP) ile geliştirilen; yoldaş kuluçkası, element komboları ve 4 zorluk dereceli zindanlar içeren 3D Açık Dünya Aksiyon-RPG.",
           en: "3D Open-World Action-RPG built with Unity 6 (C#, URP) featuring companion incubation, elemental combos, and 4-tier dungeons.",
-          secretTr: "🔥 Ejderha Notu: 5 kahraman sınıfı, PBR Kıyıköy kasabası, Golem & Dev Kıskaç Boss yapay zekâsı ve Aura Egg köprüsü içerir.",
-          secretEn: "🔥 Dragon Lore: Includes 5 hero classes, PBR Kıyıköy town, Golem & Giant Claw Boss AI, and Aura Egg companion bridge.",
+          archTr: "⚙️ Mimari Detay: 5 kahraman sınıfı, PBR Kıyıköy sahnesi, parça tabanlı arazi akışı (TerrainChunkStreamer), Golem & Dev Kıskaç Boss AI ve Aura Egg köprüsü.",
+          archEn: "⚙️ Architecture: 5 hero classes, PBR Kıyıköy town, TerrainChunkStreamer, Golem & Giant Claw Boss AI, and Aura Egg companion bridge.",
           tags: ["Unity 6", "C#", "URP", "3D Action-RPG"]
         },
         {
@@ -349,8 +395,8 @@
           repo: "farm-villa",
           tr: "Godot 4 ve C# (.NET 8) ile 5 katmanlı temiz mimaride geliştirilen izometrik 3D çiftlik, su mühendisliği ve üretim simülasyonu.",
           en: "Isometric 3D cozy-strategy farm & water-engineering simulation built on Godot 4 and C# (.NET 8) with 30 xUnit tests.",
-          secretTr: "🔥 Ejderha Notu: Motor bağımsız saf C# çekirdek katmanı ve 30 otomatik xUnit kabul testi ile PC ve Mobil uyumludur.",
-          secretEn: "🔥 Dragon Lore: Engine-agnostic pure C# core domain validated by 30 automated xUnit acceptance tests.",
+          archTr: "⚙️ Mimari Detay: Motor bağımsız saf C# çekirdek katmanı (Data, Core, Services, GameClient, Tests) ve 30 otomatik xUnit kabul testi.",
+          archEn: "⚙️ Architecture: 5-layer clean C# separation (Data, Core, Services, GameClient, Tests) validated by 30 automated xUnit tests.",
           tags: ["Godot 4", "C# .NET 8", "xUnit", "3D Sim"]
         },
         {
@@ -358,8 +404,8 @@
           repo: "wordquest",
           tr: "10 dilde ~498.000 CEFR sıralı kelime, akıllı aralıklı tekrar (SRS), sınav merkezi ve 10 dil oyunu sunan Web & Mobil ekosistem.",
           en: "Gamified 10-language (~498K CEFR words) SRS learning, exam center, and 10 word-game ecosystem across Web & Mobile.",
-          secretTr: "🔥 Ejderha Notu: 7 gelişim adası, 7 rekabet ligi ve YDS/TOEFL/IELTS/JLPT sınav hazırlık modüllerini barındırır.",
-          secretEn: "🔥 Dragon Lore: Features 7 progression islands, 7 competitive leagues, and TOEFL/IELTS/JLPT exam labs.",
+          archTr: "⚙️ Mimari Detay: Parçalı lazy-load kelime paketleri, 5 aşamalı SRS algoritması, 7 gelişim adası ve TOEFL/IELTS/YDS sınav laboratuvarı.",
+          archEn: "⚙️ Architecture: Lazy-loaded CEFR vocabulary packs, 5-stage dynamic SRS scheduling, 7 progression islands, and exam prep labs.",
           tags: ["Next.js", "TypeScript", "Flutter", "Dart"]
         },
         {
@@ -367,8 +413,8 @@
           repo: "portfolyo",
           tr: "Tek hesaplı sosyal portfolyo ağı, görsel bağımsız web sitesi oluşturucu, çift tema mağazası ve MFA destekli tam kapsamlı monorepo.",
           en: "Unified portfolio network and visual standalone website builder monorepo with dual theme stores and TOTP MFA.",
-          secretTr: "🔥 Ejderha Notu: 7 görünürlük seviyesi, 3 senkronizasyon modu ve özel alan adı DNS/SSL doğrulaması içerir.",
-          secretEn: "🔥 Dragon Lore: Supports 7 visibility tiers, 3 sync models, and custom domain DNS/SSL verification.",
+          archTr: "⚙️ Mimari Detay: 7 görünürlük seviyesi, 3 senkronizasyon modeli, TOTP yeniden doğrulamalı yayın akışı ve özel alan adı DNS/SSL kontrolü.",
+          archEn: "⚙️ Architecture: 7 visibility tiers, 3 sync models, re-authenticated publishing, and custom domain DNS/SSL verification.",
           tags: ["NestJS", "Prisma", "PostgreSQL", "Next.js", "Flutter"]
         },
         {
@@ -376,8 +422,8 @@
           repo: "sticker-arena",
           tr: "Şeffaf die-cut çıkartma üretim stüdyosu, gerçek zamanlı WebSocket oyun lobisi ve adil kör oylama yarışma platformu.",
           en: "Die-cut sticker creation studio, real-time WebSocket multiplayer lobby, and fair blind-voting competition platform.",
-          secretTr: "🔥 Ejderha Notu: Native Android çıkartma klavyesi eklentisi, MinIO S3 medya hattı ve OAuth/IAP entegrasyonuna sahiptir.",
-          secretEn: "🔥 Dragon Lore: Ships with a native Android sticker keyboard plugin, MinIO S3 media pipeline, and OAuth/IAP.",
+          archTr: "⚙️ Mimari Detay: Native Android çıkartma klavyesi eklentisi, SSRF korumalı MinIO S3 medya hattı, OAuth ve RevenueCat IAP.",
+          archEn: "⚙️ Architecture: Native Android sticker keyboard plugin, SSRF-safe MinIO S3 media pipeline, OAuth, and RevenueCat IAP.",
           tags: ["NestJS", "Expo", "React Native", "PostgreSQL", "Redis"]
         },
         {
@@ -385,8 +431,8 @@
           repo: "kariyer-radar",
           tr: "Çok kaynaklı iş ilanlarını ve sektörel haberleri tarayan, PDF/DOCX CV analizi ile akıllı eşleştirme yapan Python FastAPI & Next.js platformu.",
           en: "Multi-source job board, news aggregator, and PDF/DOCX CV matching platform powered by Python FastAPI and Next.js.",
-          secretTr: "🔥 Ejderha Notu: APScheduler arka plan uyarıları, SQLAlchemy ORM ve çift rol (Aday/İşveren) mimarisiyle çalışır.",
-          secretEn: "🔥 Dragon Lore: Powered by APScheduler alerts, SQLAlchemy ORM, and dual Candidate/Employer workflows.",
+          archTr: "⚙️ Mimari Detay: pypdf/python-docx CV ayrıştırıcı, BeautifulSoup4/feedparser haber hattı, APScheduler uyarıları ve SQLAlchemy.",
+          archEn: "⚙️ Architecture: pypdf/python-docx resume parser, RSS/news ingestion pipeline, APScheduler background alerts, and SQLAlchemy.",
           tags: ["Python", "FastAPI", "Next.js", "PostgreSQL", "Docker"]
         },
         {
@@ -394,8 +440,8 @@
           repo: "gamehub",
           tr: "Merkezi oyun kütüphanesi, oynama süresi istatistikleri ve PostGIS + WebSocket tabanlı canlı oyuncu keşif haritası.",
           en: "Social gaming launcher, playtime analytics, and live geospatial player discovery radar using PostGIS and WebSockets.",
-          secretTr: "🔥 Ejderha Notu: Konum gizliliği için Hayalet Modu ve yaklaşık mesafe koruma katmanı içerir.",
-          secretEn: "🔥 Dragon Lore: Built-in Ghost Mode and fuzzy-distance privacy shield protect player locations.",
+          archTr: "⚙️ Mimari Detay: PostGIS mekansal sorguları, Redis gerçek zamanlı durum katmanı ve gizlilik odaklı Hayalet Modu.",
+          archEn: "⚙️ Architecture: PostGIS geospatial queries, Redis real-time presence layer, and privacy-first Ghost Mode.",
           tags: ["Flutter", "Node.js", "TypeScript", "PostGIS", "Redis"]
         },
         {
@@ -403,8 +449,8 @@
           repo: "syncnote",
           tr: "PDF üzerinde serbest el çizim/işaretleme ile Tiptap zengin metin notlarını birleştiren çapraz platform çalışma stüdyosu.",
           en: "Cross-platform PDF freehand annotation canvas and rich-text note workspace across Web and Flutter.",
-          secretTr: "🔥 Ejderha Notu: PDF ve çizim tuvali durumunu kaybetmeden bölünmüş not paneli geçişi sağlar.",
-          secretEn: "🔥 Dragon Lore: Preserves live PDF & pen-canvas state seamlessly across split-screen workspace toggles.",
+          archTr: "⚙️ Mimari Detay: PDF ve çizim tuvali durumunu sıfırlamadan bölünmüş ekran geçişi sağlayan GlobalKey mimarisi ve Fastify/Prisma API.",
+          archEn: "⚙️ Architecture: Stateful split-screen PDF & pen-canvas preservation paired with Tiptap, Zustand, Fastify, and Prisma.",
           tags: ["Next.js", "Fastify", "Prisma", "Flutter"]
         },
         {
@@ -412,8 +458,8 @@
           repo: "zindanlari-fethet",
           tr: "Three.js WebGL 3D zindan aksiyon-RPG motorunu, Flutter izometrik harita katmanını ve Capacitor paketlemesini birleştiren oyun.",
           en: "Hybrid 3D isometric dungeon crawler combining Three.js WebGL combat, Boss AI, Flutter isometric maps, and Capacitor.",
-          secretTr: "🔥 Ejderha Notu: Yetenek bekleme süreleri (cooldown), ekipman mağazası, XP/Seviye sistemi ve Boss AI içerir.",
-          secretEn: "🔥 Dragon Lore: Features skill cooldown kits, equipment shop, XP progression, and multi-phase Boss AI.",
+          archTr: "⚙️ Mimari Detay: GLB 3D karakter modelleri, bekleme süreli yetenek kitleri, Boss yapay zekâsı, mağaza ve seviye sistemi.",
+          archEn: "⚙️ Architecture: GLB 3D models, skill cooldown kits, multi-pattern Boss AI, equipment shop, and XP progression.",
           tags: ["Three.js", "JavaScript", "Flutter", "Capacitor"]
         },
         {
@@ -421,8 +467,8 @@
           repo: "firsat-radari",
           tr: "Python veri toplayıcıları, topluluk doğrulaması, fiyat alarmları, tarayıcı eklentisi ve mobil uygulamayla çalışan indirim platformu.",
           en: "Hybrid deal, coupon, and price-alert discovery platform with Python scrapers, browser extension, and Flutter mobile.",
-          secretTr: "🔥 Ejderha Notu: Hedef fiyat/kelime alarmları ve mağaza bazlı kupon vitrinleriyle anlık fırsat yakalar.",
-          secretEn: "🔥 Dragon Lore: Instant keyword/price threshold alerts paired with automated Python deal scrapers.",
+          archTr: "⚙️ Mimari Detay: Otomatik Python scraper senkronizasyonu (/api/sync), hedef fiyat alarmları ve kupon tarayıcı eklentisi.",
+          archEn: "⚙️ Architecture: Automated Python scraper sync (/api/sync), keyword/price threshold alarms, and coupon browser extension.",
           tags: ["Next.js", "Python", "Flutter", "Tailwind CSS"]
         },
         {
@@ -430,8 +476,8 @@
           repo: "dijital-fis",
           tr: "QR kod ve Google ML Kit OCR ile alışveriş fişlerini dijitalleştiren, harcama analizi ve garanti takibi sunan mobil sistem.",
           en: "Smart QR & on-device ML Kit OCR receipt scanner, expense analytics, and warranty tracker.",
-          secretTr: "🔥 Ejderha Notu: Kriptografik QR doğrulama, otomatik harcama kategorilendirme ve garanti bitiş sayacı sunar.",
-          secretEn: "🔥 Dragon Lore: Cryptographic QR verification, automatic expense categorization, and warranty countdowns.",
+          archTr: "⚙️ Mimari Detay: Cihaz içi ML Kit metin tanıma, kriptografik QR doğrulama, Zod şema güvenliği ve otomatik harcama sınıflandırma.",
+          archEn: "⚙️ Architecture: On-device ML Kit OCR, cryptographic QR verification, Zod validation, and automated expense categorization.",
           tags: ["Flutter", "ML Kit OCR", "Node.js", "PostgreSQL"]
         },
         {
@@ -439,26 +485,48 @@
           repo: "yuz-yuze",
           tr: "Avalon, Bir Gece Kurt Adam ve Casus Kim dahil 13 sosyal parti oyunu koleksiyonu (Yüz Yüze) ve 10 günlük dijital yoldaş günlüğü (Aura Egg).",
           en: "13-in-1 social party tabletop game hub (Yüz Yüze) alongside the 10-day gamified companion journal (Aura Egg).",
-          secretTr: "🔥 Ejderha Notu: Tek oyuncu lobisiyle 13 farklı masa/parti oyununa sıfır kurulumla geçiş sağlar.",
-          secretEn: "🔥 Dragon Lore: Instant zero-setup switching across 13 party games from a unified avatar lobby.",
+          archTr: "⚙️ Mimari Detay: Ortak avatar lobisiyle 13 parti oyununa anında geçiş ve düşük animasyon performans modu.",
+          archEn: "⚙️ Architecture: Unified avatar lobby across 13 tabletop modes with a dedicated low-animation battery saver theme.",
           tags: ["Flutter", "Dart", "13 Party Games", "Cross-Platform"]
         }
       ]
     };
 
     let currentLang = 'tr';
-    const forgedIds = new Set();
+    const energizedIds = new Set();
+
+    function attachCardSpotlightAndTilt() {
+      document.querySelectorAll('.interactive-node').forEach(el => {
+        el.addEventListener('pointermove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          el.style.setProperty('--lx', x + 'px');
+          el.style.setProperty('--ly', y + 'px');
+          if (el.classList.contains('card')) {
+            const rx = ((y / rect.height) - 0.5) * -7;
+            const ry = ((x / rect.width) - 0.5) * 7;
+            el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+          }
+        });
+        el.addEventListener('pointerleave', () => {
+          if (el.classList.contains('card')) {
+            el.style.transform = '';
+          }
+        });
+      });
+    }
 
     function renderContent() {
       document.getElementById('hintText').textContent = currentLang === 'tr'
-        ? '🔥 Herhangi bir karta veya ekrana dokun/tıkla — Küçük ejderha oraya uçup ateş üflesin ve dönüştürsün!'
-        : '🔥 Click or touch any card or spot — The little dragon will fly over, breathe fire, and transform it!';
+        ? '✨ İmleci gezdirerek kuantum ağını yönlendir; kartlara tıklayarak şok dalgası ve mimari detayları aç!'
+        : '✨ Move your cursor to steer the quantum constellation; click any card to trigger a pulse wave & architecture view!';
       document.getElementById('heroBio').textContent = currentLang === 'tr'
         ? '3D oyun dünyaları (Unity 6, Godot 4 .NET, Three.js), çapraz platform mobil uygulamalar (Flutter, React Native / Expo) ve ölçeklenebilir tam yığın web sistemleri (Next.js, NestJS, Fastify, FastAPI) geliştiren yazılım geliştirici.'
         : 'Software & Game Developer crafting 3D interactive worlds (Unity 6, Godot 4 .NET, Three.js), cross-platform mobile apps (Flutter, React Native / Expo), and full-stack platforms (Next.js, NestJS, Fastify, FastAPI).';
-      document.getElementById('forgeLabel').textContent = currentLang === 'tr'
-        ? 'Ejderha Ateşiyle Dönüştürülen Öğe:'
-        : 'Elements Forged by Dragon Fire:';
+      document.getElementById('activeLabel').textContent = currentLang === 'tr'
+        ? 'İncelenen Mimari Modül:'
+        : 'Inspected Architecture Modules:';
       document.getElementById('langTitle').textContent = currentLang === 'tr'
         ? '🧠 Temel & Üretim Programlama Dilleri'
         : '🧠 Core & Production Programming Languages';
@@ -466,17 +534,17 @@
         ? '🛠️ Projelerde Aktif Kullanılan Motor, Çatı ve Uygulamalar'
         : '🛠️ Engines, Frameworks & Applications Used in Projects';
       document.getElementById('projTitle').textContent = currentLang === 'tr'
-        ? '🚀 Öne Çıkan Projeler (Dokun ve Ateşle Dönüştür!)'
-        : '🚀 Featured Projects (Tap to Breath Fire & Transform!)';
+        ? '🚀 Öne Çıkan Projeler (Mimari Detay İçin Karta Tıkla)'
+        : '🚀 Featured Projects (Click Any Card for Architecture Details)';
 
       const langWrap = document.getElementById('langChips');
       langWrap.innerHTML = '';
       DATA.languages.forEach((l, idx) => {
         const id = 'lang-' + idx;
         const el = document.createElement('div');
-        el.className = 'chip forge-target' + (forgedIds.has(id) ? ' forged' : '');
-        el.dataset.forgeId = id;
-        el.innerHTML = `${forgedIds.has(id) ? '🔥 ' : ''}${l.name}<small>${currentLang === 'tr' ? l.tr : l.en}</small>`;
+        el.className = 'chip interactive-node' + (energizedIds.has(id) ? ' energized' : '');
+        el.dataset.nodeId = id;
+        el.innerHTML = `${l.name}<small>${currentLang === 'tr' ? l.tr : l.en}</small>`;
         langWrap.appendChild(el);
       });
 
@@ -485,9 +553,9 @@
       DATA.tools.forEach((t, idx) => {
         const id = 'tech-' + idx;
         const el = document.createElement('div');
-        el.className = 'chip forge-target' + (forgedIds.has(id) ? ' forged' : '');
-        el.dataset.forgeId = id;
-        el.innerHTML = `${forgedIds.has(id) ? '🔥 ' : ''}${t.name}<small>${currentLang === 'tr' ? t.tr : t.en}</small>`;
+        el.className = 'chip interactive-node' + (energizedIds.has(id) ? ' energized' : '');
+        el.dataset.nodeId = id;
+        el.innerHTML = `${t.name}<small>${currentLang === 'tr' ? t.tr : t.en}</small>`;
         techWrap.appendChild(el);
       });
 
@@ -496,15 +564,15 @@
       DATA.projects.forEach((p, idx) => {
         const id = 'proj-' + idx;
         const card = document.createElement('article');
-        card.className = 'card forge-target' + (forgedIds.has(id) ? ' forged' : '');
-        card.dataset.forgeId = id;
+        card.className = 'card interactive-node' + (energizedIds.has(id) ? ' energized' : '');
+        card.dataset.nodeId = id;
         card.innerHTML = `
           <div class="card-head">
             <h3>${p.title}</h3>
-            <span class="badge-forged">${currentLang === 'tr' ? '🐉 ATEŞLE MÜHÜRLENDİ' : '🐉 DRAGON FORGED'}</span>
+            <span class="badge-active">${currentLang === 'tr' ? '⚡ AKTİF' : '⚡ INSPECTED'}</span>
           </div>
           <p>${currentLang === 'tr' ? p.tr : p.en}</p>
-          <div class="secret-note">${currentLang === 'tr' ? p.secretTr : p.secretEn}</div>
+          <div class="arch-note">${currentLang === 'tr' ? p.archTr : p.archEn}</div>
           <div class="stack-line">
             <div class="tags">${p.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
             <a class="repo-link" href="https://github.com/Yusufbzdl/${p.repo}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ↗</a>
@@ -512,6 +580,8 @@
         `;
         grid.appendChild(card);
       });
+
+      attachCardSpotlightAndTilt();
     }
 
     function setLang(lang) {
@@ -523,287 +593,193 @@
 
     renderContent();
 
-    /* ==================== INTERACTIVE ROAMING & FIRE-BREATHING DRAGON ENGINE ==================== */
-    const canvas = document.getElementById('fireCanvas');
+    /* ==================== INTERACTIVE CONSTELLATION NETWORK & SHOCKWAVE PULSE ENGINE ==================== */
+    const canvas = document.getElementById('nexusCanvas');
     const ctx = canvas.getContext('2d');
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
+    let W = window.innerWidth, H = window.innerHeight;
+    const pointer = { x: W * 0.5, y: H * 0.3, active: false };
+    const nodes = [];
+    const ripples = [];
+    const sparks = [];
 
-    const dragon = {
-      x: window.innerWidth * 0.25,
-      y: 140,
-      vx: 1.6,
-      vy: 0.5,
-      facing: 1,
-      wingPhase: 0,
-      mode: 'roam', // 'roam' | 'seek' | 'breathe'
-      targetX: 300,
-      targetY: 200,
-      pendingElement: null,
-      breathTimer: 0,
-      roamTimer: 120
-    };
-
-    const particles = [];
-
-    function spawnFireStream(mouthX, mouthY, tx, ty, intense) {
-      const dx = tx - mouthX;
-      const dy = ty - mouthY;
-      const baseAngle = Math.atan2(dy, dx);
-      const count = intense ? 11 : 2;
+    function initNodes() {
+      nodes.length = 0;
+      const count = Math.min(95, Math.max(48, Math.floor((W * H) / 17000)));
+      const palette = ['#38bdf8', '#818cf8', '#34d399', '#60a5fa'];
       for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * 0.52;
-        const speed = intense ? (4.5 + Math.random() * 6.5) : (1.2 + Math.random() * 1.8);
-        particles.push({
-          x: mouthX,
-          y: mouthY,
-          vx: Math.cos(baseAngle + spread) * speed,
-          vy: Math.sin(baseAngle + spread) * speed,
-          life: 1,
-          decay: intense ? (0.022 + Math.random() * 0.02) : 0.04,
-          size: intense ? (5 + Math.random() * 9) : (2 + Math.random() * 3)
+        nodes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: (Math.random() - 0.5) * 0.65,
+          r: 1.3 + Math.random() * 1.9,
+          color: palette[i % palette.length],
+          boost: 0
         });
       }
     }
 
-    function igniteTarget(el, pageX, pageY) {
-      if (el && el.dataset && el.dataset.forgeId) {
-        const id = el.dataset.forgeId;
-        if (!forgedIds.has(id)) {
-          forgedIds.add(id);
-          document.getElementById('forgeCount').textContent = forgedIds.size;
-        }
-        el.classList.add('forged');
-        if (el.classList.contains('chip') && !el.innerHTML.startsWith('🔥')) {
-          el.innerHTML = '🔥 ' + el.innerHTML;
-        }
-      } else {
-        const mark = document.createElement('div');
-        mark.className = 'scorch-mark';
-        mark.style.left = pageX + 'px';
-        mark.style.top = pageY + 'px';
-        document.body.appendChild(mark);
-        setTimeout(() => mark.remove(), 6000);
-      }
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      initNodes();
     }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+    });
 
     window.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.controls') || e.target.closest('a.repo-link')) return;
-      const forgeEl = e.target.closest('.forge-target');
-      dragon.targetX = e.clientX;
-      dragon.targetY = e.clientY;
-      dragon.pageX = e.pageX;
-      dragon.pageY = e.pageY;
-      dragon.pendingElement = forgeEl;
-      dragon.mode = 'seek';
+      const cx = e.clientX, cy = e.clientY;
+
+      // Spawn expanding holographic shockwave rings + orbital sparks
+      ripples.push({ x: cx, y: cy, r: 4, maxR: 260, alpha: 0.9 });
+      ripples.push({ x: cx, y: cy, r: 0, maxR: 170, alpha: 0.6 });
+
+      for (let i = 0; i < 22; i++) {
+        const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.2;
+        const spd = 2.2 + Math.random() * 4.5;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          color: i % 2 === 0 ? '#38bdf8' : '#818cf8'
+        });
+      }
+
+      // Energize nearby constellation nodes
+      nodes.forEach(n => {
+        const dx = n.x - cx, dy = n.y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d < 240 && d > 1) {
+          const force = (1 - d / 240) * 3.2;
+          n.vx += (dx / d) * force;
+          n.vy += (dy / d) * force;
+          n.boost = 1;
+        }
+      });
+
+      const targetEl = e.target.closest('.interactive-node');
+      if (targetEl && targetEl.dataset.nodeId) {
+        const id = targetEl.dataset.nodeId;
+        if (energizedIds.has(id)) {
+          energizedIds.delete(id);
+          targetEl.classList.remove('energized');
+        } else {
+          energizedIds.add(id);
+          targetEl.classList.add('energized');
+        }
+        document.getElementById('activeCount').textContent = energizedIds.size;
+      }
     });
 
-    function drawDragon(x, y, facing, wingPhase, isBreathing) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(facing, 1);
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
 
-      const flap = Math.sin(wingPhase) * 16;
+      // Update & draw nodes
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
 
-      // Back wing
-      ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.moveTo(-2, -6);
-      ctx.lineTo(-22, -26 + flap * 0.8);
-      ctx.lineTo(0, -17 + flap * 0.4);
-      ctx.lineTo(10, -24 + flap * 0.7);
-      ctx.lineTo(8, -5);
-      ctx.closePath();
-      ctx.fill();
+        // Gentle damping back to cruise speed
+        const spd = Math.hypot(n.vx, n.vy);
+        if (spd > 0.85) {
+          n.vx *= 0.96;
+          n.vy *= 0.96;
+        }
+        if (n.boost > 0) n.boost = Math.max(0, n.boost - 0.02);
 
-      // Tail + flame tip
-      const wag = Math.sin(wingPhase * 0.6) * 5;
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-16, 3);
-      ctx.quadraticCurveTo(-32, 8 + wag, -40, -3 + wag);
-      ctx.stroke();
+        if (n.x < 0) n.x = W;
+        if (n.x > W) n.x = 0;
+        if (n.y < 0) n.y = H;
+        if (n.y > H) n.y = 0;
 
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath();
-      ctx.arc(-42, -4 + wag, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(-42, -4 + wag, 2.4, 0, Math.PI * 2);
-      ctx.fill();
+        // Magnetic attraction to pointer
+        if (pointer.active) {
+          const pdx = pointer.x - n.x;
+          const pdy = pointer.y - n.y;
+          const pdist = Math.hypot(pdx, pdy);
+          if (pdist < 185) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pdist / 185) * 0.34})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            n.x += pdx * 0.004;
+            n.y += pdy * 0.004;
+          }
+        }
 
-      // Body & Golden Belly
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 20, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
+        // Connect neighboring nodes
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 135) {
+            const alpha = (1 - dist / 135) * (0.18 + (n.boost + m.boost) * 0.25);
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(129, 140, 248, ${alpha})`;
+            ctx.lineWidth = 0.8 + (n.boost + m.boost) * 0.4;
+            ctx.stroke();
+          }
+        }
 
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.ellipse(1, 6, 14, 5, 0, 0, Math.PI);
-      ctx.fill();
-
-      // Dorsal spikes
-      ctx.fillStyle = '#fde047';
-      for (let sx = -12; sx <= 6; sx += 8) {
         ctx.beginPath();
-        ctx.moveTo(sx, -7);
-        ctx.lineTo(sx + 3, -14);
-        ctx.lineTo(sx + 6, -7);
-        ctx.closePath();
+        ctx.arc(n.x, n.y, n.r + n.boost * 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = n.color;
         ctx.fill();
       }
 
-      // Front wing
-      ctx.fillStyle = '#ef4444';
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-4, -3);
-      ctx.lineTo(-28, -27 + flap);
-      ctx.lineTo(-8, -16 + flap * 0.5);
-      ctx.lineTo(4, -28 + flap);
-      ctx.lineTo(9, -4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Head & Horns
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.ellipse(22, -4, 11, 8, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Open lower jaw when breathing fire
-      ctx.fillStyle = '#b91c1c';
-      ctx.beginPath();
-      ctx.moveTo(20, 1);
-      ctx.lineTo(33, isBreathing ? 9 : 4);
-      ctx.lineTo(22, isBreathing ? 8 : 5);
-      ctx.closePath();
-      ctx.fill();
-
-      // Horns
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.moveTo(16, -10);
-      ctx.lineTo(8, -20);
-      ctx.lineTo(21, -11);
-      ctx.closePath();
-      ctx.fill();
-
-      // Glowing Eye
-      ctx.fillStyle = isBreathing ? '#ffffff' : '#fef08a';
-      ctx.beginPath();
-      ctx.arc(25, -6, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dragon.wingPhase += (dragon.mode === 'seek' ? 0.42 : 0.24);
-
-      if (dragon.mode === 'roam') {
-        dragon.roamTimer--;
-        if (dragon.roamTimer <= 0) {
-          dragon.roamTimer = 140 + Math.random() * 140;
-          const angle = Math.random() * Math.PI * 2;
-          dragon.vx = Math.cos(angle) * 1.8;
-          dragon.vy = Math.sin(angle) * 1.1;
-        }
-        dragon.x += dragon.vx;
-        dragon.y += dragon.vy + Math.sin(dragon.wingPhase * 0.3) * 0.35;
-        if (dragon.x < 60) dragon.vx = Math.abs(dragon.vx);
-        if (dragon.x > canvas.width - 60) dragon.vx = -Math.abs(dragon.vx);
-        if (dragon.y < 70) dragon.vy = Math.abs(dragon.vy);
-        if (dragon.y > canvas.height - 80) dragon.vy = -Math.abs(dragon.vy);
-        if (Math.abs(dragon.vx) > 0.15) dragon.facing = dragon.vx >= 0 ? 1 : -1;
-
-        if (Math.random() < 0.25) {
-          particles.push({
-            x: dragon.x - dragon.facing * 38,
-            y: dragon.y,
-            vx: (Math.random() - 0.5) * 0.6,
-            vy: -0.5 - Math.random() * 0.8,
-            life: 0.8,
-            decay: 0.03,
-            size: 2.5
-          });
-        }
-      } else if (dragon.mode === 'seek') {
-        const standOffX = dragon.targetX > dragon.x ? dragon.targetX - 74 : dragon.targetX + 74;
-        const standOffY = dragon.targetY - 26;
-        const dx = standOffX - dragon.x;
-        const dy = standOffY - dragon.y;
-        const dist = Math.hypot(dx, dy);
-        dragon.facing = (dragon.targetX >= dragon.x) ? 1 : -1;
-
-        if (dist < 18) {
-          dragon.mode = 'breathe';
-          dragon.breathTimer = 34;
-        } else {
-          const step = Math.min(dist, Math.max(7, dist * 0.16));
-          dragon.x += (dx / dist) * step;
-          dragon.y += (dy / dist) * step;
-        }
-      } else if (dragon.mode === 'breathe') {
-        dragon.facing = (dragon.targetX >= dragon.x) ? 1 : -1;
-        const mouthX = dragon.x + dragon.facing * 32;
-        const mouthY = dragon.y + 2;
-        spawnFireStream(mouthX, mouthY, dragon.targetX, dragon.targetY, true);
-        if (dragon.breathTimer === 22) {
-          igniteTarget(dragon.pendingElement, dragon.pageX, dragon.pageY);
-        }
-        dragon.breathTimer--;
-        if (dragon.breathTimer <= 0) {
-          dragon.mode = 'roam';
-          dragon.roamTimer = 90;
-          dragon.vx = dragon.facing * 1.6;
-          dragon.vy = -0.8;
-        }
-      }
-
-      // Draw fire particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy -= 0.04;
-        p.life -= p.decay;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
+      // Draw shockwave ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += (rp.maxR - rp.r) * 0.09 + 2.2;
+        rp.alpha *= 0.93;
+        if (rp.alpha < 0.02 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
           continue;
         }
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const r = Math.max(1, p.size * p.life);
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-        if (p.life > 0.65) {
-          grad.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
-          grad.addColorStop(0.5, 'rgba(251, 146, 60, 0.85)');
-          grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
-        } else {
-          grad.addColorStop(0, 'rgba(249, 115, 22, 0.8)');
-          grad.addColorStop(0.6, 'rgba(185, 28, 28, 0.45)');
-          grad.addColorStop(1, 'rgba(69, 10, 10, 0)');
-        }
-        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${rp.alpha})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
       }
 
-      drawDragon(dragon.x, dragon.y, dragon.facing, dragon.wingPhase, dragon.mode === 'breathe');
+      // Draw quantum sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.94;
+        s.vy *= 0.94;
+        s.life -= 0.032;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.2 * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.life;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
       requestAnimationFrame(animate);
     }
     animate();
