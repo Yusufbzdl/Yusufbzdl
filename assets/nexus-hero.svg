@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="100%" height="100%" role="img" aria-label="Yusuf Bozdal - Software and 3D Game Engineering Banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="50%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="nameGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="cyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="scanBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbIndigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#6366f1" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'Cascadia Code', Consolas, 'Courier New', monospace; }
+
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(0.92); opacity: 0.78; }
+      50%      { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes floatCube {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+    @keyframes sweepScan {
+      0%   { transform: translateX(-220px); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(620px); opacity: 0; }
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.3; }
+    }
+    @keyframes cardWave1 {
+      0%, 100% { stroke: #1e293b; fill-opacity: 0.72; }
+      10%, 28% { stroke: #38bdf8; fill-opacity: 0.96; }
+    }
+    @keyframes cardWave2 {
+      0%, 100% { stroke: #1e293b; fill-opacity: 0.72; }
+      33%, 51% { stroke: #818cf8; fill-opacity: 0.96; }
+    }
+    @keyframes cardWave3 {
+      0%, 100% { stroke: #1e293b; fill-opacity: 0.72; }
+      56%, 74% { stroke: #34d399; fill-opacity: 0.96; }
+    }
+    @keyframes cardWave4 {
+      0%, 100% { stroke: #1e293b; fill-opacity: 0.72; }
+      78%, 96% { stroke: #38bdf8; fill-opacity: 0.96; }
+    }
+    @keyframes auroraDrift {
+      0%, 100% { transform: translate(0px, 0px); }
+      50%      { transform: translate(24px, -14px); }
+    }
+
+    .ring-outer { animation: spinCW 22s linear infinite; transform-origin: 785px 152px; }
+    .ring-mid   { animation: spinCCW 15s linear infinite; transform-origin: 785px 152px; }
+    .ring-inner { animation: spinCW 9s linear infinite; transform-origin: 785px 152px; }
+    .core-pulse { animation: pulseCore 3.4s ease-in-out infinite; transform-origin: 785px 152px; }
+    .holo-cube  { animation: floatCube 4.2s ease-in-out infinite; }
+    .laser-line { animation: sweepScan 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .status-dot { animation: blinkDot 2s ease-in-out infinite; }
+    .aurora-a   { animation: auroraDrift 8s ease-in-out infinite; }
+
+    .mod-1 { animation: cardWave1 6.5s ease-in-out infinite; }
+    .mod-2 { animation: cardWave2 6.5s ease-in-out infinite; }
+    .mod-3 { animation: cardWave3 6.5s ease-in-out infinite; }
+    .mod-4 { animation: cardWave4 6.5s ease-in-out infinite; }
+  </style>
+
+  <!-- Base Container -->
+  <rect x="2" y="2" width="956" height="316" rx="18" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="2" y="2" width="956" height="316" rx="18" fill="url(#techGrid)"/>
+
+  <!-- Ambient Aurora Glows -->
+  <circle class="aurora-a" cx="190" cy="70" r="170" fill="url(#orbCyan)"/>
+  <circle cx="785" cy="152" r="155" fill="url(#orbIndigo)"/>
+
+  <!-- Top Telemetry Pill -->
+  <rect x="44" y="34" width="322" height="26" rx="13" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+  <circle class="status-dot" cx="60" cy="47" r="4" fill="#34d399"/>
+  <text x="73" y="51" class="mono" font-size="10.8" font-weight="600" fill="#94a3b8" letter-spacing="0.8">SYSTEM.ACTIVE // ARCHITECTURE &amp; 3D LAB</text>
+
+  <!-- Name & Bilingual Engineering Headline -->
+  <text x="44" y="106" class="sans" font-size="40" font-weight="800" fill="url(#nameGrad)" letter-spacing="1">YUSUF BOZDAL</text>
+  <text x="44" y="135" class="sans" font-size="15" font-weight="600" fill="#e2e8f0">3D Game, Mobile &amp; Full-Stack Software Developer</text>
+  <text x="44" y="157" class="sans" font-size="13.5" fill="#94a3b8">3D Oyun, Mobil ve Tam Yığın Yazılım Geliştirici — Uçtan Uca Ürün Mimarisi</text>
+
+  <!-- Animated Scanning Light Bar -->
+  <rect x="44" y="177" width="585" height="1.5" fill="#1e293b"/>
+  <rect class="laser-line" x="44" y="176" width="150" height="3" rx="1.5" fill="url(#scanBeam)"/>
+
+  <!-- 4 Synchronized Telemetry Modules -->
+  <g transform="translate(44, 198)">
+    <rect class="mod-1" x="0" y="0" width="138" height="86" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="14" y="24" class="mono" font-size="10" font-weight="700" fill="#38bdf8">01 · CORE</text>
+    <text x="14" y="46" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Languages</text>
+    <text x="14" y="66" class="mono" font-size="10" fill="#94a3b8">Py · C/C++ · Java · JS</text>
+
+    <rect class="mod-2" x="150" y="0" width="138" height="86" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="164" y="24" class="mono" font-size="10" font-weight="700" fill="#818cf8">02 · 3D ENGINE</text>
+    <text x="164" y="46" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Game Worlds</text>
+    <text x="164" y="66" class="mono" font-size="10" fill="#94a3b8">Unity 6 · Godot 4</text>
+
+    <rect class="mod-3" x="300" y="0" width="138" height="86" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="314" y="24" class="mono" font-size="10" font-weight="700" fill="#34d399">03 · MOBILE</text>
+    <text x="314" y="46" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Cross-Platform</text>
+    <text x="314" y="66" class="mono" font-size="10" fill="#94a3b8">Flutter · Expo RN</text>
+
+    <rect class="mod-4" x="450" y="0" width="145" height="86" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="464" y="24" class="mono" font-size="10" font-weight="700" fill="#38bdf8">04 · FULL-STACK</text>
+    <text x="464" y="46" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Web &amp; Cloud</text>
+    <text x="464" y="66" class="mono" font-size="10" fill="#94a3b8">Next · Nest · FastAPI</text>
+  </g>
+
+  <!-- ==================== RIGHT: PRECISION 3D GYROSCOPIC QUANTUM CORE ==================== -->
+  <!-- Outer Rotating Orbital Ring -->
+  <g class="ring-outer">
+    <circle cx="785" cy="152" r="108" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+    <circle cx="785" cy="152" r="108" fill="none" stroke="url(#cyanViolet)" stroke-width="2" stroke-dasharray="58 140" stroke-linecap="round"/>
+    <circle cx="785" cy="44" r="4.5" fill="#38bdf8"/>
+    <circle cx="785" cy="260" r="3.5" fill="#818cf8"/>
+  </g>
+
+  <!-- Middle Counter-Rotating Ring -->
+  <g class="ring-mid">
+    <circle cx="785" cy="152" r="80" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 7"/>
+    <circle cx="785" cy="152" r="80" fill="none" stroke="#818cf8" stroke-width="2.2" stroke-dasharray="85 165" stroke-linecap="round"/>
+    <circle cx="865" cy="152" r="4" fill="#34d399"/>
+    <circle cx="705" cy="152" r="3" fill="#22d3ee"/>
+  </g>
+
+  <!-- Inner High-Speed Orbital Ring -->
+  <g class="ring-inner">
+    <circle cx="785" cy="152" r="54" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.4" stroke-dasharray="32 24"/>
+    <circle cx="785" cy="98" r="3.2" fill="#f8fafc"/>
+  </g>
+
+  <!-- Pulsing Core Halo + Floating Isometric Wireframe Cube -->
+  <circle class="core-pulse" cx="785" cy="152" r="40" fill="url(#coreGlow)"/>
+  <g class="holo-cube" transform="translate(785, 152)">
+    <!-- Top Diamond -->
+    <polygon points="0,-26 23,-13 0,0 -23,-13" fill="#38bdf8" fill-opacity="0.24" stroke="#7dd3fc" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Left Face -->
+    <polygon points="-23,-13 0,0 0,26 -23,13" fill="#6366f1" fill-opacity="0.22" stroke="#818cf8" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Right Face -->
+    <polygon points="23,-13 0,0 0,26 23,13" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Center Vertex Node -->
+    <circle cx="0" cy="0" r="3" fill="#f8fafc"/>
+  </g>
+</svg>
